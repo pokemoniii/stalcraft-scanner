@@ -1,0 +1,15 @@
+# STALCRAFT SCANNER — зависимости Python (Python 3.10+)
+# Для поддержки NVIDIA CUDA установите PyTorch с официального индекса CUDA:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+
+mss>=9.0.1
+opencv-python>=4.9.0
+numpy>=1.26.0
+PySide6>=6.7.0
+Pillow>=10.2.0
+PyYAML>=6.0.1
+
+# Модули распознавания и обучения (Этапы 2-4):
+torch>=2.2.0
+torchvision>=0.17.0
+ultralytics>=8.3.0

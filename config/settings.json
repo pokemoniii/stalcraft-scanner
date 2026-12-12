@@ -1,0 +1,22 @@
+{
+  "capture": {
+    "monitor_index": 1,
+    "target_width": 1920,
+    "target_height": 1080,
+    "normalize_resolution": false,
+    "target_fps": 30
+  },
+  "detection": {
+    "confidence_threshold": 0.45,
+    "iou_threshold": 0.45,
+    "device": "auto",
+    "artifacts_enabled": false,
+    "enemies_enabled": false,
+    "artifact_model_path": "",
+    "enemy_model_path": ""
+  },
+  "ui": {
+    "show_fps": true,
+    "show_resolution": true
+  }
+}
