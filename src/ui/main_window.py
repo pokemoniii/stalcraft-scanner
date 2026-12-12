@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import Qt
@@ -9,12 +10,15 @@ from PySide6.QtGui import QCloseEvent, QImage, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QFileDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMessageBox,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QSlider,
     QSpinBox,
@@ -24,22 +28,16 @@ from PySide6.QtWidgets import (
 )
 
 from src.capture import MonitorInfo, ScreenCapture
-from src.config import AppConfig, load_config, save_config
+from src.config import AppConfig, PROJECT_ROOT, load_config, save_config
+from src.detection import (
+    ArtifactCatalog,
+    ArtifactDetector,
+    DEFAULT_CATALOG_PATH,
+    resolve_torch_device,
+)
+from src.ui.catalog_dialog import ArtifactCatalogDialog
 from src.ui.styles import DARK_THEME_QSS
 from src.ui.worker import CaptureWorker, FrameTelemetry
-
-
-def _detect_compute_device_label() -> str:
-    """Определить доступное вычислительное устройство (NVIDIA CUDA или CPU)."""
-    try:
-        import torch
-
-        if torch.cuda.is_available():
-            gpu_name = torch.cuda.get_device_name(0)
-            return f"CUDA: {gpu_name}"
-        return f"CPU (PyTorch {torch.__version__}, CUDA не активна)"
-    except Exception:
-        return "CPU (PyTorch не установлен)"
 
 
 class MainWindow(QMainWindow):
@@ -52,13 +50,20 @@ class MainWindow(QMainWindow):
         self._monitors: list[MonitorInfo] = []
         self._last_pixmap: Optional[QPixmap] = None
 
+        self._catalog = ArtifactCatalog.load(DEFAULT_CATALOG_PATH)
+        self._artifact_detector = ArtifactDetector(
+            catalog=self._catalog,
+            device=self._config.detection.device,
+        )
+
         self.setWindowTitle("STALCRAFT SCANNER — Внешний визуальный анализатор")
-        self.setMinimumSize(1180, 720)
+        self.setMinimumSize(1200, 760)
         self.setStyleSheet(DARK_THEME_QSS)
 
         self._build_ui()
         self._populate_monitors()
         self._apply_config_to_ui()
+        self._autoload_saved_models()
         self._connect_signals()
 
     def _build_ui(self) -> None:
@@ -69,17 +74,22 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # === Левая панель управления ===
+        # === Левая панель управления (с прокруткой для компактных экранов) ===
+        sidebar_scroll = QScrollArea()
+        sidebar_scroll.setWidgetResizable(True)
+        sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        sidebar_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        sidebar_scroll.setFixedWidth(350)
+
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(330)
         sidebar_layout = QVBoxLayout(sidebar)
         sidebar_layout.setContentsMargins(16, 18, 16, 16)
-        sidebar_layout.setSpacing(14)
+        sidebar_layout.setSpacing(12)
 
         title = QLabel("STALCRAFT SCANNER")
         title.setObjectName("AppTitle")
-        subtitle = QLabel("Внешний визуальный анализатор • Этап 1: Захват экрана")
+        subtitle = QLabel("Внешний визуальный анализатор • Этап 2: Артефакты")
         subtitle.setObjectName("AppSubtitle")
         subtitle.setWordWrap(True)
 
@@ -146,7 +156,34 @@ class MainWindow(QMainWindow):
 
         sidebar_layout.addWidget(capture_card)
 
-        # Блок чувствительности и режимов детекции (подготовлен к Этапам 2-3)
+        # Блок распознавания артефактов (Этап 2)
+        artifact_card = self._make_card("Распознавание артефактов (YOLO)")
+        artifact_layout = artifact_card.layout()
+
+        self.chk_artifacts = QCheckBox("Включить распознавание артефактов")
+        artifact_layout.addWidget(self.chk_artifacts)
+
+        self.lbl_artifact_model = QLabel("Модель не загружена (выберите .pt)")
+        self.lbl_artifact_model.setObjectName("AppSubtitle")
+        self.lbl_artifact_model.setWordWrap(True)
+        artifact_layout.addWidget(self.lbl_artifact_model)
+
+        art_btn_row = QHBoxLayout()
+        self.btn_load_artifact_model = QPushButton("Загрузить модель .pt")
+        self.btn_unload_artifact_model = QPushButton("Сбросить")
+        self.btn_unload_artifact_model.setFixedWidth(88)
+        self.btn_unload_artifact_model.setEnabled(False)
+        art_btn_row.addWidget(self.btn_load_artifact_model, 1)
+        art_btn_row.addWidget(self.btn_unload_artifact_model)
+        artifact_layout.addLayout(art_btn_row)
+
+        self.btn_open_catalog = QPushButton(
+            f"Каталог артефактов ({len(self._catalog)})"
+        )
+        artifact_layout.addWidget(self.btn_open_catalog)
+        sidebar_layout.addWidget(artifact_card)
+
+        # Блок чувствительности и прочих модулей
         detect_card = self._make_card("Чувствительность и модули")
         detect_layout = detect_card.layout()
 
@@ -162,10 +199,6 @@ class MainWindow(QMainWindow):
         self.slider_confidence.setSingleStep(1)
         detect_layout.addWidget(self.slider_confidence)
 
-        self.chk_artifacts = QCheckBox("Распознавание артефактов (Этап 2)")
-        self.chk_artifacts.setEnabled(False)
-        detect_layout.addWidget(self.chk_artifacts)
-
         self.chk_enemies = QCheckBox("Распознавание противников (Этап 3)")
         self.chk_enemies.setEnabled(False)
         detect_layout.addWidget(self.chk_enemies)
@@ -174,13 +207,15 @@ class MainWindow(QMainWindow):
 
         # Информация об устройстве
         device_card = self._make_card("Вычислительное устройство")
-        self.lbl_device = QLabel(_detect_compute_device_label())
+        _, device_label = resolve_torch_device(self._config.detection.device)
+        self.lbl_device = QLabel(device_label)
         self.lbl_device.setWordWrap(True)
         device_card.layout().addWidget(self.lbl_device)
         sidebar_layout.addWidget(device_card)
 
         sidebar_layout.addStretch(1)
-        main_layout.addWidget(sidebar)
+        sidebar_scroll.setWidget(sidebar)
+        main_layout.addWidget(sidebar_scroll)
 
         # === Правая область просмотра захваченного изображения ===
         preview_container = QWidget()
@@ -200,7 +235,7 @@ class MainWindow(QMainWindow):
 
         self.lbl_preview = QLabel(
             "Нажмите «Запустить», чтобы начать захват экрана в реальном времени.\n"
-            "Программа работает исключительно как внешний анализатор изображения."
+            "Для распознавания артефактов загрузите обученную модель (.pt) и включите детектор."
         )
         self.lbl_preview.setObjectName("PreviewArea")
         self.lbl_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -261,10 +296,16 @@ class MainWindow(QMainWindow):
         self.spin_fps.setValue(self._config.capture.target_fps)
         self.chk_normalize_1080p.setChecked(self._config.capture.normalize_resolution)
         self.chk_show_fps.setChecked(self._config.ui.show_fps)
+        self.chk_artifacts.setChecked(self._config.detection.artifacts_enabled)
 
         conf_pct = int(round(self._config.detection.confidence_threshold * 100))
         self.slider_confidence.setValue(conf_pct)
         self.lbl_confidence_val.setText(f"{conf_pct}%")
+
+    def _autoload_saved_models(self) -> None:
+        saved_art = self._config.detection.artifact_model_path.strip()
+        if saved_art and Path(saved_art).is_file():
+            self._load_artifact_model_from_path(saved_art, silent=True)
 
     def _connect_signals(self) -> None:
         self.btn_start.clicked.connect(self.start_capture)
@@ -274,7 +315,11 @@ class MainWindow(QMainWindow):
         self.spin_fps.valueChanged.connect(self._on_settings_changed)
         self.chk_normalize_1080p.toggled.connect(self._on_settings_changed)
         self.chk_show_fps.toggled.connect(self._on_settings_changed)
+        self.chk_artifacts.toggled.connect(self._on_artifacts_toggled)
         self.slider_confidence.valueChanged.connect(self._on_confidence_changed)
+        self.btn_load_artifact_model.clicked.connect(self._on_choose_artifact_model)
+        self.btn_unload_artifact_model.clicked.connect(self._on_unload_artifact_model)
+        self.btn_open_catalog.clicked.connect(self._on_open_catalog)
 
     def _selected_monitor_index(self) -> int:
         data = self.combo_monitor.currentData()
@@ -293,6 +338,60 @@ class MainWindow(QMainWindow):
         self._config.detection.confidence_threshold = value / 100.0
         if self._worker is not None and self._worker.isRunning():
             self._worker.update_settings(confidence_threshold=value / 100.0)
+
+    def _on_artifacts_toggled(self, checked: bool) -> None:
+        self._config.detection.artifacts_enabled = checked
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.update_settings(artifacts_enabled=checked)
+        if checked and not self._artifact_detector.is_ready:
+            self.statusBar().showMessage(
+                "Детектор артефактов включён, но модель .pt ещё не загружена"
+            )
+
+    def _on_choose_artifact_model(self) -> None:
+        models_dir = PROJECT_ROOT / "models"
+        models_dir.mkdir(parents=True, exist_ok=True)
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Выберите обученную модель артефактов YOLO",
+            str(models_dir),
+            "Модели YOLO (*.pt *.onnx *.engine);;Все файлы (*.*)",
+        )
+        if not file_path:
+            return
+        self._load_artifact_model_from_path(file_path, silent=False)
+
+    def _load_artifact_model_from_path(self, file_path: str, silent: bool) -> None:
+        try:
+            classes = self._artifact_detector.load_model(file_path)
+        except Exception as exc:  # noqa: BLE001
+            self.lbl_artifact_model.setText("Ошибка загрузки модели")
+            if not silent:
+                QMessageBox.critical(self, "Ошибка загрузки модели", str(exc))
+            return
+
+        path = Path(file_path)
+        self._config.detection.artifact_model_path = str(path)
+        self.lbl_artifact_model.setText(
+            f"Загружена: {path.name} ({len(classes)} кл.)"
+        )
+        self.btn_unload_artifact_model.setEnabled(True)
+        self.chk_artifacts.setChecked(True)
+        self.statusBar().showMessage(
+            f"Модель артефактов загружена: {path.name} ({self._artifact_detector.engine.device_label})"
+        )
+
+    def _on_unload_artifact_model(self) -> None:
+        self._artifact_detector.unload_model()
+        self._config.detection.artifact_model_path = ""
+        self.lbl_artifact_model.setText("Модель не загружена (выберите .pt)")
+        self.btn_unload_artifact_model.setEnabled(False)
+        self.statusBar().showMessage("Модель артефактов выгружена")
+
+    def _on_open_catalog(self) -> None:
+        dialog = ArtifactCatalogDialog(self._catalog, parent=self)
+        dialog.exec()
+        self.btn_open_catalog.setText(f"Каталог артефактов ({len(self._catalog)})")
 
     def _on_settings_changed(self) -> None:
         self._config.capture.monitor_index = self._selected_monitor_index()
@@ -321,6 +420,9 @@ class MainWindow(QMainWindow):
             target_width=self._config.capture.target_width,
             target_height=self._config.capture.target_height,
             confidence_threshold=self.slider_confidence.value() / 100.0,
+            iou_threshold=self._config.detection.iou_threshold,
+            artifacts_enabled=self.chk_artifacts.isChecked(),
+            artifact_detector=self._artifact_detector,
             show_fps=self.chk_show_fps.isChecked(),
             show_resolution=self.chk_show_fps.isChecked(),
             parent=self,
@@ -348,9 +450,15 @@ class MainWindow(QMainWindow):
         self.lbl_total_count.setText(str(telemetry.total_count))
         self.lbl_artifacts_count.setText(str(telemetry.artifacts_count))
         self.lbl_enemies_count.setText(str(telemetry.enemies_count))
+
+        infer_part = (
+            f" • инференс {telemetry.infer_ms:.1f} мс"
+            if telemetry.infer_ms > 0.0
+            else ""
+        )
         self.lbl_stream_info.setText(
             f"{telemetry.width}×{telemetry.height} • {telemetry.fps:.1f} FPS • "
-            f"захват {telemetry.capture_ms:.1f} мс"
+            f"захват {telemetry.capture_ms:.1f} мс{infer_part}"
         )
 
     def _render_scaled_preview(self) -> None:

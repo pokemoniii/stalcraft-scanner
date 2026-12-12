@@ -110,7 +110,7 @@ QPushButton#StopButton:disabled {
     color: #8e676c;
 }
 
-QComboBox, QSpinBox {
+QComboBox, QSpinBox, QLineEdit {
     background-color: #121720;
     color: #e5ebf5;
     border: 1px solid #2e394c;
@@ -118,8 +118,26 @@ QComboBox, QSpinBox {
     padding: 5px 8px;
 }
 
-QComboBox:hover, QSpinBox:hover {
+QComboBox:hover, QSpinBox:hover, QLineEdit:hover, QLineEdit:focus {
     border-color: #4a5e7d;
+}
+
+QTableWidget {
+    background-color: #121720;
+    alternate-background-color: #171d28;
+    color: #e5ebf5;
+    gridline-color: #252f40;
+    border: 1px solid #283243;
+    border-radius: 8px;
+}
+
+QHeaderView::section {
+    background-color: #1b222d;
+    color: #9eb0c9;
+    border: none;
+    border-bottom: 1px solid #2c374a;
+    padding: 6px 8px;
+    font-weight: 600;
 }
 
 QComboBox::drop-down {

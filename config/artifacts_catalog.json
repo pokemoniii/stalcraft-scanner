@@ -1,0 +1,933 @@
+{
+  "source": "EXBO-Studio/stalcraft-database",
+  "note": "Каталог классов сформирован из открытых справочников STALCRAFT: X. Используется только для списка классов — обучение выполняется на реальных игровых кадрах.",
+  "artifacts": [
+    {
+      "class_id": 0,
+      "slug": "cycle",
+      "name_ru": "Виток",
+      "name_en": "Cycle",
+      "group": "biochemical",
+      "exbo_id": "04yr",
+      "custom": false
+    },
+    {
+      "class_id": 1,
+      "slug": "hedgehog",
+      "name_ru": "Ежик",
+      "name_en": "Hedgehog",
+      "group": "biochemical",
+      "exbo_id": "zy7y",
+      "custom": false
+    },
+    {
+      "class_id": 2,
+      "slug": "scrubber",
+      "name_ru": "Ершик",
+      "name_en": "Scrubber",
+      "group": "biochemical",
+      "exbo_id": "gy06",
+      "custom": false
+    },
+    {
+      "class_id": 3,
+      "slug": "gum",
+      "name_ru": "Жвачка",
+      "name_en": "Gum",
+      "group": "biochemical",
+      "exbo_id": "qo59",
+      "custom": false
+    },
+    {
+      "class_id": 4,
+      "slug": "snake_eye",
+      "name_ru": "Змеиный глаз",
+      "name_en": "Snake Eye",
+      "group": "biochemical",
+      "exbo_id": "4lml",
+      "custom": false
+    },
+    {
+      "class_id": 5,
+      "slug": "lollipop",
+      "name_ru": "Кисель",
+      "name_en": "Lollipop",
+      "group": "biochemical",
+      "exbo_id": "zyv9",
+      "custom": false
+    },
+    {
+      "class_id": 6,
+      "slug": "acid_crystal",
+      "name_ru": "Кислотный кристалл",
+      "name_en": "Acid Crystal",
+      "group": "biochemical",
+      "exbo_id": "gyjg",
+      "custom": false
+    },
+    {
+      "class_id": 7,
+      "slug": "sticky_burr",
+      "name_ru": "Липкий репях",
+      "name_en": "Sticky Burr",
+      "group": "biochemical",
+      "exbo_id": "1kdg",
+      "custom": false
+    },
+    {
+      "class_id": 8,
+      "slug": "polyhedron",
+      "name_ru": "Многогранник",
+      "name_en": "Polyhedron",
+      "group": "biochemical",
+      "exbo_id": "ljpq",
+      "custom": false
+    },
+    {
+      "class_id": 9,
+      "slug": "burr",
+      "name_ru": "Репях",
+      "name_en": "Burr",
+      "group": "biochemical",
+      "exbo_id": "9nml",
+      "custom": false
+    },
+    {
+      "class_id": 10,
+      "slug": "lemna",
+      "name_ru": "Ряска",
+      "name_en": "Lemna",
+      "group": "biochemical",
+      "exbo_id": "jkj4",
+      "custom": false
+    },
+    {
+      "class_id": 11,
+      "slug": "crust",
+      "name_ru": "Скорлупа",
+      "name_en": "Crust",
+      "group": "biochemical",
+      "exbo_id": "y5vw",
+      "custom": false
+    },
+    {
+      "class_id": 12,
+      "slug": "steel_hedgehog",
+      "name_ru": "Стальной Ежик",
+      "name_en": "Steel Hedgehog",
+      "group": "biochemical",
+      "exbo_id": "5rd1",
+      "custom": false
+    },
+    {
+      "class_id": 13,
+      "slug": "snail",
+      "name_ru": "Улитка",
+      "name_en": "Snail",
+      "group": "biochemical",
+      "exbo_id": "kqj3",
+      "custom": false
+    },
+    {
+      "class_id": 14,
+      "slug": "phlegm",
+      "name_ru": "Флегма",
+      "name_en": "Phlegm",
+      "group": "biochemical",
+      "exbo_id": "5r04",
+      "custom": false
+    },
+    {
+      "class_id": 15,
+      "slug": "inkwell",
+      "name_ru": "Чернильница",
+      "name_en": "Inkwell",
+      "group": "biochemical",
+      "exbo_id": "wgvd",
+      "custom": false
+    },
+    {
+      "class_id": 16,
+      "slug": "peg_top",
+      "name_ru": "Юла",
+      "name_en": "Peg-Top",
+      "group": "biochemical",
+      "exbo_id": "g34p",
+      "custom": false
+    },
+    {
+      "class_id": 17,
+      "slug": "atom",
+      "name_ru": "Атом",
+      "name_en": "Atom",
+      "group": "electrophysical",
+      "exbo_id": "wg53",
+      "custom": false
+    },
+    {
+      "class_id": 18,
+      "slug": "battery",
+      "name_ru": "Батарейка",
+      "name_en": "Battery",
+      "group": "electrophysical",
+      "exbo_id": "zy32",
+      "custom": false
+    },
+    {
+      "class_id": 19,
+      "slug": "helium",
+      "name_ru": "Гелий",
+      "name_en": "Helium",
+      "group": "electrophysical",
+      "exbo_id": "kqr0",
+      "custom": false
+    },
+    {
+      "class_id": 20,
+      "slug": "kettlebell",
+      "name_ru": "Гиря",
+      "name_en": "Kettlebell",
+      "group": "electrophysical",
+      "exbo_id": "y54z",
+      "custom": false
+    },
+    {
+      "class_id": 21,
+      "slug": "disintegrator",
+      "name_ru": "Дезинтегратор",
+      "name_en": "Disintegrator",
+      "group": "electrophysical",
+      "exbo_id": "wg3p",
+      "custom": false
+    },
+    {
+      "class_id": 22,
+      "slug": "mirror",
+      "name_ru": "Зеркало",
+      "name_en": "Mirror",
+      "group": "electrophysical",
+      "exbo_id": "zyrm",
+      "custom": false
+    },
+    {
+      "class_id": 23,
+      "slug": "coil",
+      "name_ru": "Катушка",
+      "name_en": "Coil",
+      "group": "electrophysical",
+      "exbo_id": "lj0j",
+      "custom": false
+    },
+    {
+      "class_id": 24,
+      "slug": "comet",
+      "name_ru": "Комета",
+      "name_en": "Comet",
+      "group": "electrophysical",
+      "exbo_id": "gyn0",
+      "custom": false
+    },
+    {
+      "class_id": 25,
+      "slug": "ilyich_lamp",
+      "name_ru": "Лампочка Ильича",
+      "name_en": "Ilyich Lamp",
+      "group": "electrophysical",
+      "exbo_id": "4lkp",
+      "custom": false
+    },
+    {
+      "class_id": 26,
+      "slug": "ice_hedgehog",
+      "name_ru": "Ледяной ежик",
+      "name_en": "Ice Hedgehog",
+      "group": "electrophysical",
+      "exbo_id": "5r5g",
+      "custom": false
+    },
+    {
+      "class_id": 27,
+      "slug": "shard",
+      "name_ru": "Осколок",
+      "name_en": "Shard",
+      "group": "electrophysical",
+      "exbo_id": "5rwq",
+      "custom": false
+    },
+    {
+      "class_id": 28,
+      "slug": "prism",
+      "name_ru": "Призма",
+      "name_en": "Prism",
+      "group": "electrophysical",
+      "exbo_id": "y5w3",
+      "custom": false
+    },
+    {
+      "class_id": 29,
+      "slug": "spectral_crystal",
+      "name_ru": "Призрачный кристалл",
+      "name_en": "Spectral Crystal",
+      "group": "electrophysical",
+      "exbo_id": "9nd0",
+      "custom": false
+    },
+    {
+      "class_id": 30,
+      "slug": "spiral",
+      "name_ru": "Спираль",
+      "name_en": "Spiral",
+      "group": "electrophysical",
+      "exbo_id": "gyq5",
+      "custom": false
+    },
+    {
+      "class_id": 31,
+      "slug": "transformer",
+      "name_ru": "Трансформатор",
+      "name_en": "Transformer",
+      "group": "electrophysical",
+      "exbo_id": "qo06",
+      "custom": false
+    },
+    {
+      "class_id": 32,
+      "slug": "rattle",
+      "name_ru": "Трещотка",
+      "name_en": "Rattle",
+      "group": "electrophysical",
+      "exbo_id": "1k96",
+      "custom": false
+    },
+    {
+      "class_id": 33,
+      "slug": "white_rose",
+      "name_ru": "Белая роза",
+      "name_en": "White Rose",
+      "group": "gravity",
+      "exbo_id": "wg62",
+      "custom": false
+    },
+    {
+      "class_id": 34,
+      "slug": "swamp_rot",
+      "name_ru": "Болотный гнилец",
+      "name_en": "Swamp Rot",
+      "group": "gravity",
+      "exbo_id": "zyo9",
+      "custom": false
+    },
+    {
+      "class_id": 35,
+      "slug": "bracelet",
+      "name_ru": "Браслет",
+      "name_en": "Bracelet",
+      "group": "gravity",
+      "exbo_id": "kqgy",
+      "custom": false
+    },
+    {
+      "class_id": 36,
+      "slug": "sponge",
+      "name_ru": "Вехотка",
+      "name_en": "Sponge",
+      "group": "gravity",
+      "exbo_id": "9nvy",
+      "custom": false
+    },
+    {
+      "class_id": 37,
+      "slug": "dumbbell",
+      "name_ru": "Гантель",
+      "name_en": "Dumbbell",
+      "group": "gravity",
+      "exbo_id": "y5yw",
+      "custom": false
+    },
+    {
+      "class_id": 38,
+      "slug": "veiner",
+      "name_ru": "Жильник",
+      "name_en": "Veiner",
+      "group": "gravity",
+      "exbo_id": "y5jk",
+      "custom": false
+    },
+    {
+      "class_id": 39,
+      "slug": "golden_prima",
+      "name_ru": "Золотистая Прима",
+      "name_en": "Golden Prima",
+      "group": "gravity",
+      "exbo_id": "zypm",
+      "custom": false
+    },
+    {
+      "class_id": 40,
+      "slug": "shrimp",
+      "name_ru": "Креветка",
+      "name_en": "Shrimp",
+      "group": "gravity",
+      "exbo_id": "gyg5",
+      "custom": false
+    },
+    {
+      "class_id": 41,
+      "slug": "cryogen",
+      "name_ru": "Криоген",
+      "name_en": "Cryogen",
+      "group": "gravity",
+      "exbo_id": "y5m3",
+      "custom": false
+    },
+    {
+      "class_id": 42,
+      "slug": "frame",
+      "name_ru": "Остов",
+      "name_en": "Frame",
+      "group": "gravity",
+      "exbo_id": "wgzd",
+      "custom": false
+    },
+    {
+      "class_id": 43,
+      "slug": "embryo",
+      "name_ru": "Плод",
+      "name_en": "Embryo",
+      "group": "gravity",
+      "exbo_id": "gypg",
+      "custom": false
+    },
+    {
+      "class_id": 44,
+      "slug": "prima",
+      "name_ru": "Прима",
+      "name_en": "Prima",
+      "group": "gravity",
+      "exbo_id": "1kv2",
+      "custom": false
+    },
+    {
+      "class_id": 45,
+      "slug": "cursed_rose",
+      "name_ru": "Проклятая роза",
+      "name_en": "Cursed Rose",
+      "group": "gravity",
+      "exbo_id": "5rg1",
+      "custom": false
+    },
+    {
+      "class_id": 46,
+      "slug": "proto_onion",
+      "name_ru": "Протоцибуля",
+      "name_en": "Proto-Onion",
+      "group": "gravity",
+      "exbo_id": "4l1r",
+      "custom": false
+    },
+    {
+      "class_id": 47,
+      "slug": "rose",
+      "name_ru": "Роза",
+      "name_en": "Rose",
+      "group": "gravity",
+      "exbo_id": "gyv6",
+      "custom": false
+    },
+    {
+      "class_id": 48,
+      "slug": "lard",
+      "name_ru": "Сало",
+      "name_en": "Lard",
+      "group": "gravity",
+      "exbo_id": "1k4q",
+      "custom": false
+    },
+    {
+      "class_id": 49,
+      "slug": "heart",
+      "name_ru": "Сердце",
+      "name_en": "Heart",
+      "group": "gravity",
+      "exbo_id": "5r34",
+      "custom": false
+    },
+    {
+      "class_id": 50,
+      "slug": "static",
+      "name_ru": "Статик",
+      "name_en": "Static",
+      "group": "gravity",
+      "exbo_id": "4lpo",
+      "custom": false
+    },
+    {
+      "class_id": 51,
+      "slug": "dark_crystal",
+      "name_ru": "Темный кристалл",
+      "name_en": "Dark Crystal",
+      "group": "gravity",
+      "exbo_id": "wgr3",
+      "custom": false
+    },
+    {
+      "class_id": 52,
+      "slug": "pumpkin",
+      "name_ru": "Тыква",
+      "name_en": "Pumpkin",
+      "group": "gravity",
+      "exbo_id": "qokj",
+      "custom": false
+    },
+    {
+      "class_id": 53,
+      "slug": "onion",
+      "name_ru": "Цибуля",
+      "name_en": "Onion",
+      "group": "gravity",
+      "exbo_id": "zyly",
+      "custom": false
+    },
+    {
+      "class_id": 54,
+      "slug": "berry",
+      "name_ru": "Ягодка",
+      "name_en": "Berry",
+      "group": "gravity",
+      "exbo_id": "9n1w",
+      "custom": false
+    },
+    {
+      "class_id": 55,
+      "slug": "amberite",
+      "name_ru": "Янтарник",
+      "name_en": "Amberite",
+      "group": "gravity",
+      "exbo_id": "5rpq",
+      "custom": false
+    },
+    {
+      "class_id": 56,
+      "slug": "bubblegum",
+      "name_ru": "Бубльгум",
+      "name_en": "Bubblegum",
+      "group": "other_arts",
+      "exbo_id": "qodk",
+      "custom": false
+    },
+    {
+      "class_id": 57,
+      "slug": "bismuth",
+      "name_ru": "Висмут",
+      "name_en": "Bismuth",
+      "group": "other_arts",
+      "exbo_id": "4lrn",
+      "custom": false
+    },
+    {
+      "class_id": 58,
+      "slug": "flicker",
+      "name_ru": "Всполох",
+      "name_en": "Flicker",
+      "group": "other_arts",
+      "exbo_id": "j306",
+      "custom": false
+    },
+    {
+      "class_id": 59,
+      "slug": "gills",
+      "name_ru": "Жабры",
+      "name_en": "Gills",
+      "group": "other_arts",
+      "exbo_id": "q1lk",
+      "custom": false
+    },
+    {
+      "class_id": 60,
+      "slug": "jelly",
+      "name_ru": "Желе",
+      "name_en": "Jelly",
+      "group": "other_arts",
+      "exbo_id": "7z77",
+      "custom": false
+    },
+    {
+      "class_id": 61,
+      "slug": "link",
+      "name_ru": "Звено",
+      "name_en": "Link",
+      "group": "other_arts",
+      "exbo_id": "q10k",
+      "custom": false
+    },
+    {
+      "class_id": 62,
+      "slug": "raisin",
+      "name_ru": "Изюм",
+      "name_en": "Raisin",
+      "group": "other_arts",
+      "exbo_id": "jky6",
+      "custom": false
+    },
+    {
+      "class_id": 63,
+      "slug": "colophony",
+      "name_ru": "Канифоль",
+      "name_en": "Colophony",
+      "group": "other_arts",
+      "exbo_id": "w4no",
+      "custom": false
+    },
+    {
+      "class_id": 64,
+      "slug": "tiny_key",
+      "name_ru": "Ключик",
+      "name_en": "Tiny Key",
+      "group": "other_arts",
+      "exbo_id": "5rm0",
+      "custom": false
+    },
+    {
+      "class_id": 65,
+      "slug": "crystal_of_inside_out",
+      "name_ru": "Кристалл Изнанки",
+      "name_en": "Crystal of Inside Out",
+      "group": "other_arts",
+      "exbo_id": "1kw1",
+      "custom": false
+    },
+    {
+      "class_id": 66,
+      "slug": "larva",
+      "name_ru": "Личинка",
+      "name_en": "Larva",
+      "group": "other_arts",
+      "exbo_id": "yq3o",
+      "custom": false
+    },
+    {
+      "class_id": 67,
+      "slug": "stress_fest",
+      "name_ru": "Нервяк",
+      "name_en": "Stress Fest",
+      "group": "other_arts",
+      "exbo_id": "49zn",
+      "custom": false
+    },
+    {
+      "class_id": 68,
+      "slug": "hoop",
+      "name_ru": "Обруч",
+      "name_en": "Hoop",
+      "group": "other_arts",
+      "exbo_id": "k3yv",
+      "custom": false
+    },
+    {
+      "class_id": 69,
+      "slug": "loop",
+      "name_ru": "Петля",
+      "name_en": "Loop",
+      "group": "other_arts",
+      "exbo_id": "6goy",
+      "custom": false
+    },
+    {
+      "class_id": 70,
+      "slug": "timber",
+      "name_ru": "Полено",
+      "name_en": "Timber",
+      "group": "other_arts",
+      "exbo_id": "zjzn",
+      "custom": false
+    },
+    {
+      "class_id": 71,
+      "slug": "inside_out_rose",
+      "name_ru": "Роза Изнанки",
+      "name_en": "Inside Out Rose",
+      "group": "other_arts",
+      "exbo_id": "wgko",
+      "custom": false
+    },
+    {
+      "class_id": 72,
+      "slug": "rubik",
+      "name_ru": "Рубик",
+      "name_en": "Rubik",
+      "group": "other_arts",
+      "exbo_id": "9n7z",
+      "custom": false
+    },
+    {
+      "class_id": 73,
+      "slug": "retina",
+      "name_ru": "Сетчатка",
+      "name_en": "Retina",
+      "group": "other_arts",
+      "exbo_id": "gy7p",
+      "custom": false
+    },
+    {
+      "class_id": 74,
+      "slug": "snares",
+      "name_ru": "Силки",
+      "name_en": "Snares",
+      "group": "other_arts",
+      "exbo_id": "rnkl",
+      "custom": false
+    },
+    {
+      "class_id": 75,
+      "slug": "tallow",
+      "name_ru": "Смалец",
+      "name_en": "Tallow",
+      "group": "other_arts",
+      "exbo_id": "zymn",
+      "custom": false
+    },
+    {
+      "class_id": 76,
+      "slug": "fossil",
+      "name_ru": "Смольник",
+      "name_en": "Fossil",
+      "group": "other_arts",
+      "exbo_id": "j3p6",
+      "custom": false
+    },
+    {
+      "class_id": 77,
+      "slug": "dark_viburnum",
+      "name_ru": "Темная калина",
+      "name_en": "Dark Viburnum",
+      "group": "other_arts",
+      "exbo_id": "kq4v",
+      "custom": false
+    },
+    {
+      "class_id": 78,
+      "slug": "mug",
+      "name_ru": "Харя",
+      "name_en": "Mug",
+      "group": "other_arts",
+      "exbo_id": "51l0",
+      "custom": false
+    },
+    {
+      "class_id": 79,
+      "slug": "black_hole",
+      "name_ru": "Черная дыра",
+      "name_en": "Black Hole",
+      "group": "other_arts",
+      "exbo_id": "w4jo",
+      "custom": false
+    },
+    {
+      "class_id": 80,
+      "slug": "wicked_hedgehog",
+      "name_ru": "Чертов еж",
+      "name_en": "Wicked Hedgehog",
+      "group": "other_arts",
+      "exbo_id": "k3rv",
+      "custom": false
+    },
+    {
+      "class_id": 81,
+      "slug": "egg",
+      "name_ru": "Яйцо",
+      "name_en": "Egg",
+      "group": "other_arts",
+      "exbo_id": "y5ro",
+      "custom": false
+    },
+    {
+      "class_id": 82,
+      "slug": "viburnum_branch",
+      "name_ru": "Ветка Калины",
+      "name_en": "Viburnum Branch",
+      "group": "thermal",
+      "exbo_id": "wglp",
+      "custom": false
+    },
+    {
+      "class_id": 83,
+      "slug": "whirlwind",
+      "name_ru": "Вихрь",
+      "name_en": "Whirlwind",
+      "group": "thermal",
+      "exbo_id": "y5k0",
+      "custom": false
+    },
+    {
+      "class_id": 84,
+      "slug": "wolf_tears",
+      "name_ru": "Волчьи слезы",
+      "name_en": "Wolf Tears",
+      "group": "thermal",
+      "exbo_id": "y5nz",
+      "custom": false
+    },
+    {
+      "class_id": 85,
+      "slug": "eye_of_the_storm",
+      "name_ru": "Глаз бури",
+      "name_en": "Eye of the Storm",
+      "group": "thermal",
+      "exbo_id": "jkml",
+      "custom": false
+    },
+    {
+      "class_id": 86,
+      "slug": "scallop",
+      "name_ru": "Гребешок",
+      "name_en": "Scallop",
+      "group": "thermal",
+      "exbo_id": "4l7p",
+      "custom": false
+    },
+    {
+      "class_id": 87,
+      "slug": "firebird",
+      "name_ru": "Жар-птица",
+      "name_en": "Firebird",
+      "group": "thermal",
+      "exbo_id": "kqp0",
+      "custom": false
+    },
+    {
+      "class_id": 88,
+      "slug": "frost",
+      "name_ru": "Иней",
+      "name_en": "Frost",
+      "group": "thermal",
+      "exbo_id": "gyln",
+      "custom": false
+    },
+    {
+      "class_id": 89,
+      "slug": "heel",
+      "name_ru": "Каблук",
+      "name_en": "Heel",
+      "group": "thermal",
+      "exbo_id": "kqoj",
+      "custom": false
+    },
+    {
+      "class_id": 90,
+      "slug": "rime",
+      "name_ru": "Корка",
+      "name_en": "Rime",
+      "group": "thermal",
+      "exbo_id": "5rzo",
+      "custom": false
+    },
+    {
+      "class_id": 91,
+      "slug": "red_crystal",
+      "name_ru": "Красный кристалл",
+      "name_en": "Red Crystal",
+      "group": "thermal",
+      "exbo_id": "gy10",
+      "custom": false
+    },
+    {
+      "class_id": 92,
+      "slug": "chicken_god",
+      "name_ru": "Куриный бог",
+      "name_en": "Chicken God",
+      "group": "thermal",
+      "exbo_id": "qo94",
+      "custom": false
+    },
+    {
+      "class_id": 93,
+      "slug": "magma",
+      "name_ru": "Магма",
+      "name_en": "Magma",
+      "group": "thermal",
+      "exbo_id": "jkq7",
+      "custom": false
+    },
+    {
+      "class_id": 94,
+      "slug": "chilly",
+      "name_ru": "Морозец",
+      "name_en": "Chilly",
+      "group": "thermal",
+      "exbo_id": "ljn2",
+      "custom": false
+    },
+    {
+      "class_id": 95,
+      "slug": "candlelight",
+      "name_ru": "Огонек",
+      "name_en": "Candlelight",
+      "group": "thermal",
+      "exbo_id": "zyw2",
+      "custom": false
+    },
+    {
+      "class_id": 96,
+      "slug": "opal",
+      "name_ru": "Опал",
+      "name_en": "Opal",
+      "group": "thermal",
+      "exbo_id": "rn1z",
+      "custom": false
+    },
+    {
+      "class_id": 97,
+      "slug": "leech",
+      "name_ru": "Пиявка",
+      "name_en": "Leech",
+      "group": "thermal",
+      "exbo_id": "5rog",
+      "custom": false
+    },
+    {
+      "class_id": 98,
+      "slug": "radiator",
+      "name_ru": "Радиатор",
+      "name_en": "Radiator",
+      "group": "thermal",
+      "exbo_id": "ljrj",
+      "custom": false
+    },
+    {
+      "class_id": 99,
+      "slug": "sun",
+      "name_ru": "Солнце",
+      "name_en": "Sun",
+      "group": "thermal",
+      "exbo_id": "qoq6",
+      "custom": false
+    },
+    {
+      "class_id": 100,
+      "slug": "fahrenheit",
+      "name_ru": "Фаренгейт",
+      "name_en": "Fahrenheit",
+      "group": "thermal",
+      "exbo_id": "wgwz",
+      "custom": false
+    },
+    {
+      "class_id": 101,
+      "slug": "leaded_glass",
+      "name_ru": "Хрусталь",
+      "name_en": "Leaded Glass",
+      "group": "thermal",
+      "exbo_id": "zyqk",
+      "custom": false
+    },
+    {
+      "class_id": 102,
+      "slug": "cone",
+      "name_ru": "Шишка",
+      "name_en": "Cone",
+      "group": "thermal",
+      "exbo_id": "rnvg",
+      "custom": false
+    }
+  ]
+}

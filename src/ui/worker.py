@@ -1,16 +1,18 @@
-"""Фоновый рабочий поток захвата экрана и обработки кадров."""
+"""Фоновый рабочий поток захвата экрана и нейросетевого анализа кадров."""
 
 from __future__ import annotations
 
 import threading
 import time
 from dataclasses import dataclass
+from typing import Optional
 
 import cv2
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
 
 from src.capture import ScreenCapture
+from src.detection import ArtifactDetector
 from src.overlay import DetectionItem, FrameRenderer
 
 
@@ -20,6 +22,7 @@ class FrameTelemetry:
 
     fps: float
     capture_ms: float
+    infer_ms: float
     width: int
     height: int
     artifacts_count: int
@@ -28,7 +31,7 @@ class FrameTelemetry:
 
 
 class CaptureWorker(QThread):
-    """Поток непрерывного захвата экрана без блокировки интерфейса."""
+    """Поток непрерывного захвата экрана и инференса YOLO без блокировки UI."""
 
     frame_ready = Signal(QImage, object)  # (QImage, FrameTelemetry)
     error_occurred = Signal(str)
@@ -42,6 +45,9 @@ class CaptureWorker(QThread):
         target_width: int = 1920,
         target_height: int = 1080,
         confidence_threshold: float = 0.45,
+        iou_threshold: float = 0.45,
+        artifacts_enabled: bool = False,
+        artifact_detector: Optional[ArtifactDetector] = None,
         show_fps: bool = True,
         show_resolution: bool = True,
         mss_factory=None,
@@ -57,6 +63,9 @@ class CaptureWorker(QThread):
         self._target_width = target_width
         self._target_height = target_height
         self._confidence_threshold = confidence_threshold
+        self._iou_threshold = iou_threshold
+        self._artifacts_enabled = artifacts_enabled
+        self._artifact_detector = artifact_detector
         self._show_fps = show_fps
         self._show_resolution = show_resolution
         self._mss_factory = mss_factory
@@ -70,10 +79,12 @@ class CaptureWorker(QThread):
         target_fps: int | None = None,
         normalize_resolution: bool | None = None,
         confidence_threshold: float | None = None,
+        iou_threshold: float | None = None,
+        artifacts_enabled: bool | None = None,
         show_fps: bool | None = None,
         show_resolution: bool | None = None,
     ) -> None:
-        """Безопасно обновить параметры захвата на лету."""
+        """Безопасно обновить параметры захвата и детекции на лету."""
         with self._lock:
             if monitor_index is not None:
                 self._monitor_index = monitor_index
@@ -83,6 +94,10 @@ class CaptureWorker(QThread):
                 self._normalize_resolution = normalize_resolution
             if confidence_threshold is not None:
                 self._confidence_threshold = max(0.05, min(0.95, confidence_threshold))
+            if iou_threshold is not None:
+                self._iou_threshold = max(0.1, min(0.95, iou_threshold))
+            if artifacts_enabled is not None:
+                self._artifacts_enabled = artifacts_enabled
             if show_fps is not None:
                 self._show_fps = show_fps
             if show_resolution is not None:
@@ -118,13 +133,30 @@ class CaptureWorker(QThread):
                         capturer.monitor_index = self._monitor_index
                         capturer.normalize_resolution = self._normalize_resolution
                         target_fps = self._target_fps
+                        conf = self._confidence_threshold
+                        iou = self._iou_threshold
+                        artifacts_enabled = self._artifacts_enabled
+                        artifact_detector = self._artifact_detector
                         show_fps = self._show_fps
                         show_resolution = self._show_resolution
 
                     captured = capturer.grab()
 
-                    # На Этапе 1 детекторы ещё не подключены — список пустой.
                     detections: list[DetectionItem] = []
+                    infer_ms = 0.0
+
+                    if (
+                        artifacts_enabled
+                        and artifact_detector is not None
+                        and artifact_detector.is_ready
+                    ):
+                        art_dets = artifact_detector.detect(
+                            captured.image_bgr,
+                            confidence_threshold=conf,
+                            iou_threshold=iou,
+                        )
+                        detections.extend(art_dets)
+                        infer_ms += artifact_detector.last_infer_ms
 
                     now = time.perf_counter()
                     dt = max(1e-6, now - prev_time)
@@ -156,6 +188,7 @@ class CaptureWorker(QThread):
                     telemetry = FrameTelemetry(
                         fps=fps_smoothed,
                         capture_ms=captured.capture_ms,
+                        infer_ms=infer_ms,
                         width=captured.width,
                         height=captured.height,
                         artifacts_count=artifacts_count,
@@ -164,14 +197,13 @@ class CaptureWorker(QThread):
                     )
                     self.frame_ready.emit(qimg, telemetry)
 
-                    # Ограничение частоты кадров для экономии CPU/GPU
                     frame_budget = 1.0 / float(target_fps)
                     spent = time.perf_counter() - loop_start
                     sleep_s = frame_budget - spent
                     if sleep_s > 0.001:
                         time.sleep(sleep_s)
         except Exception as exc:  # noqa: BLE001
-            self.error_occurred.emit(f"Ошибка захвата экрана: {exc}")
+            self.error_occurred.emit(f"Ошибка анализа кадра: {exc}")
         finally:
             self._running = False
             self.status_changed.emit("Захват экрана остановлен")
