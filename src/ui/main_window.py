@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import subprocess
+import sys
 from typing import Optional
 
 from PySide6.QtCore import Qt
@@ -93,7 +95,7 @@ class MainWindow(QMainWindow):
 
         title = QLabel("STALCRAFT SCANNER")
         title.setObjectName("AppTitle")
-        subtitle = QLabel("Внешний визуальный анализатор • Этап 3: Артефакты и противники")
+        subtitle = QLabel("Внешний визуальный анализатор STALCRAFT: X")
         subtitle.setObjectName("AppSubtitle")
         subtitle.setWordWrap(True)
 
@@ -232,12 +234,15 @@ class MainWindow(QMainWindow):
 
         sidebar_layout.addWidget(detect_card)
 
-        # Информация об устройстве
-        device_card = self._make_card("Вычислительное устройство")
+        # Информация об устройстве и кнопка системы обучения
+        device_card = self._make_card("Обучение и устройство")
         _, device_label = resolve_torch_device(self._config.detection.device)
         self.lbl_device = QLabel(device_label)
         self.lbl_device.setWordWrap(True)
         device_card.layout().addWidget(self.lbl_device)
+
+        self.btn_open_training = QPushButton("Открыть систему обучения")
+        device_card.layout().addWidget(self.btn_open_training)
         sidebar_layout.addWidget(device_card)
 
         sidebar_layout.addStretch(1)
@@ -354,6 +359,7 @@ class MainWindow(QMainWindow):
         self.btn_load_enemy_model.clicked.connect(self._on_choose_enemy_model)
         self.btn_unload_enemy_model.clicked.connect(self._on_unload_enemy_model)
         self.btn_open_catalog.clicked.connect(self._on_open_catalog)
+        self.btn_open_training.clicked.connect(self._on_open_training)
 
     def _selected_monitor_index(self) -> int:
         data = self.combo_monitor.currentData()
@@ -475,6 +481,14 @@ class MainWindow(QMainWindow):
         dialog = ArtifactCatalogDialog(self._catalog, parent=self)
         dialog.exec()
         self.btn_open_catalog.setText(f"Каталог артефактов ({len(self._catalog)})")
+
+    def _on_open_training(self) -> None:
+        script = PROJECT_ROOT / "train_studio.py"
+        if not script.is_file():
+            QMessageBox.warning(self, "Система обучения", f"Файл не найден: {script}")
+            return
+        subprocess.Popen([sys.executable, str(script)], cwd=str(PROJECT_ROOT))
+        self.statusBar().showMessage("Запущена система обучения STALCRAFT SCANNER")
 
     def _on_settings_changed(self) -> None:
         self._config.capture.monitor_index = self._selected_monitor_index()

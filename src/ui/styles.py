@@ -140,6 +140,39 @@ QHeaderView::section {
     font-weight: 600;
 }
 
+QTabWidget::pane {
+    border: 1px solid #283243;
+    border-radius: 8px;
+    background-color: #161b23;
+    padding: 10px;
+}
+
+QTabBar::tab {
+    background-color: #1b222d;
+    color: #93a4be;
+    border: 1px solid #283243;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding: 8px 14px;
+    margin-right: 4px;
+    font-weight: 600;
+}
+
+QTabBar::tab:selected {
+    background-color: #242f40;
+    color: #f3f6fc;
+    border-color: #3d8bfd;
+}
+
+QListWidget, QTextEdit {
+    background-color: #121720;
+    color: #e5ebf5;
+    border: 1px solid #283243;
+    border-radius: 8px;
+    padding: 6px;
+}
+
 QComboBox::drop-down {
     border: none;
     width: 22px;
