@@ -1,4 +1,4 @@
-﻿# STALCRAFT SCANNER Windows Installer
+# STALCRAFT SCANNER Windows Installer
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
