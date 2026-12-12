@@ -1,3 +1,3 @@
 """STALCRAFT SCANNER — внешний визуальный анализатор экрана."""
 
-__version__ = "0.2.0-stage2"
+__version__ = "0.3.0-stage3"

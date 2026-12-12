@@ -12,7 +12,7 @@ from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
 
 from src.capture import ScreenCapture
-from src.detection import ArtifactDetector
+from src.detection import ArtifactDetector, EnemyDetector
 from src.overlay import DetectionItem, FrameRenderer
 
 
@@ -48,6 +48,8 @@ class CaptureWorker(QThread):
         iou_threshold: float = 0.45,
         artifacts_enabled: bool = False,
         artifact_detector: Optional[ArtifactDetector] = None,
+        enemies_enabled: bool = False,
+        enemy_detector: Optional[EnemyDetector] = None,
         show_fps: bool = True,
         show_resolution: bool = True,
         mss_factory=None,
@@ -66,6 +68,8 @@ class CaptureWorker(QThread):
         self._iou_threshold = iou_threshold
         self._artifacts_enabled = artifacts_enabled
         self._artifact_detector = artifact_detector
+        self._enemies_enabled = enemies_enabled
+        self._enemy_detector = enemy_detector
         self._show_fps = show_fps
         self._show_resolution = show_resolution
         self._mss_factory = mss_factory
@@ -81,6 +85,7 @@ class CaptureWorker(QThread):
         confidence_threshold: float | None = None,
         iou_threshold: float | None = None,
         artifacts_enabled: bool | None = None,
+        enemies_enabled: bool | None = None,
         show_fps: bool | None = None,
         show_resolution: bool | None = None,
     ) -> None:
@@ -98,6 +103,8 @@ class CaptureWorker(QThread):
                 self._iou_threshold = max(0.1, min(0.95, iou_threshold))
             if artifacts_enabled is not None:
                 self._artifacts_enabled = artifacts_enabled
+            if enemies_enabled is not None:
+                self._enemies_enabled = enemies_enabled
             if show_fps is not None:
                 self._show_fps = show_fps
             if show_resolution is not None:
@@ -137,6 +144,8 @@ class CaptureWorker(QThread):
                         iou = self._iou_threshold
                         artifacts_enabled = self._artifacts_enabled
                         artifact_detector = self._artifact_detector
+                        enemies_enabled = self._enemies_enabled
+                        enemy_detector = self._enemy_detector
                         show_fps = self._show_fps
                         show_resolution = self._show_resolution
 
@@ -157,6 +166,19 @@ class CaptureWorker(QThread):
                         )
                         detections.extend(art_dets)
                         infer_ms += artifact_detector.last_infer_ms
+
+                    if (
+                        enemies_enabled
+                        and enemy_detector is not None
+                        and enemy_detector.is_ready
+                    ):
+                        enemy_dets = enemy_detector.detect(
+                            captured.image_bgr,
+                            confidence_threshold=conf,
+                            iou_threshold=iou,
+                        )
+                        detections.extend(enemy_dets)
+                        infer_ms += enemy_detector.last_infer_ms
 
                     now = time.perf_counter()
                     dt = max(1e-6, now - prev_time)

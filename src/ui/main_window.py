@@ -33,6 +33,7 @@ from src.detection import (
     ArtifactCatalog,
     ArtifactDetector,
     DEFAULT_CATALOG_PATH,
+    EnemyDetector,
     resolve_torch_device,
 )
 from src.ui.catalog_dialog import ArtifactCatalogDialog
@@ -53,6 +54,9 @@ class MainWindow(QMainWindow):
         self._catalog = ArtifactCatalog.load(DEFAULT_CATALOG_PATH)
         self._artifact_detector = ArtifactDetector(
             catalog=self._catalog,
+            device=self._config.detection.device,
+        )
+        self._enemy_detector = EnemyDetector(
             device=self._config.detection.device,
         )
 
@@ -89,7 +93,7 @@ class MainWindow(QMainWindow):
 
         title = QLabel("STALCRAFT SCANNER")
         title.setObjectName("AppTitle")
-        subtitle = QLabel("Внешний визуальный анализатор • Этап 2: Артефакты")
+        subtitle = QLabel("Внешний визуальный анализатор • Этап 3: Артефакты и противники")
         subtitle.setObjectName("AppSubtitle")
         subtitle.setWordWrap(True)
 
@@ -183,8 +187,35 @@ class MainWindow(QMainWindow):
         artifact_layout.addWidget(self.btn_open_catalog)
         sidebar_layout.addWidget(artifact_card)
 
-        # Блок чувствительности и прочих модулей
-        detect_card = self._make_card("Чувствительность и модули")
+        # Блок распознавания противников (Этап 3)
+        enemy_card = self._make_card("Распознавание противников (YOLO)")
+        enemy_layout = enemy_card.layout()
+
+        self.chk_enemies = QCheckBox("Включить распознавание противников")
+        enemy_layout.addWidget(self.chk_enemies)
+
+        self.lbl_enemy_model = QLabel("Модель не загружена (выберите .pt)")
+        self.lbl_enemy_model.setObjectName("AppSubtitle")
+        self.lbl_enemy_model.setWordWrap(True)
+        enemy_layout.addWidget(self.lbl_enemy_model)
+
+        enemy_btn_row = QHBoxLayout()
+        self.btn_load_enemy_model = QPushButton("Загрузить модель .pt")
+        self.btn_unload_enemy_model = QPushButton("Сбросить")
+        self.btn_unload_enemy_model.setFixedWidth(88)
+        self.btn_unload_enemy_model.setEnabled(False)
+        enemy_btn_row.addWidget(self.btn_load_enemy_model, 1)
+        enemy_btn_row.addWidget(self.btn_unload_enemy_model)
+        enemy_layout.addLayout(enemy_btn_row)
+
+        enemy_note = QLabel("Только видимые персонажи на экране (без стен и памяти игры).")
+        enemy_note.setObjectName("AppSubtitle")
+        enemy_note.setWordWrap(True)
+        enemy_layout.addWidget(enemy_note)
+        sidebar_layout.addWidget(enemy_card)
+
+        # Блок чувствительности
+        detect_card = self._make_card("Чувствительность")
         detect_layout = detect_card.layout()
 
         conf_header = QHBoxLayout()
@@ -198,10 +229,6 @@ class MainWindow(QMainWindow):
         self.slider_confidence.setRange(10, 95)
         self.slider_confidence.setSingleStep(1)
         detect_layout.addWidget(self.slider_confidence)
-
-        self.chk_enemies = QCheckBox("Распознавание противников (Этап 3)")
-        self.chk_enemies.setEnabled(False)
-        detect_layout.addWidget(self.chk_enemies)
 
         sidebar_layout.addWidget(detect_card)
 
@@ -297,6 +324,7 @@ class MainWindow(QMainWindow):
         self.chk_normalize_1080p.setChecked(self._config.capture.normalize_resolution)
         self.chk_show_fps.setChecked(self._config.ui.show_fps)
         self.chk_artifacts.setChecked(self._config.detection.artifacts_enabled)
+        self.chk_enemies.setChecked(self._config.detection.enemies_enabled)
 
         conf_pct = int(round(self._config.detection.confidence_threshold * 100))
         self.slider_confidence.setValue(conf_pct)
@@ -306,6 +334,9 @@ class MainWindow(QMainWindow):
         saved_art = self._config.detection.artifact_model_path.strip()
         if saved_art and Path(saved_art).is_file():
             self._load_artifact_model_from_path(saved_art, silent=True)
+        saved_enemy = self._config.detection.enemy_model_path.strip()
+        if saved_enemy and Path(saved_enemy).is_file():
+            self._load_enemy_model_from_path(saved_enemy, silent=True)
 
     def _connect_signals(self) -> None:
         self.btn_start.clicked.connect(self.start_capture)
@@ -316,9 +347,12 @@ class MainWindow(QMainWindow):
         self.chk_normalize_1080p.toggled.connect(self._on_settings_changed)
         self.chk_show_fps.toggled.connect(self._on_settings_changed)
         self.chk_artifacts.toggled.connect(self._on_artifacts_toggled)
+        self.chk_enemies.toggled.connect(self._on_enemies_toggled)
         self.slider_confidence.valueChanged.connect(self._on_confidence_changed)
         self.btn_load_artifact_model.clicked.connect(self._on_choose_artifact_model)
         self.btn_unload_artifact_model.clicked.connect(self._on_unload_artifact_model)
+        self.btn_load_enemy_model.clicked.connect(self._on_choose_enemy_model)
+        self.btn_unload_enemy_model.clicked.connect(self._on_unload_enemy_model)
         self.btn_open_catalog.clicked.connect(self._on_open_catalog)
 
     def _selected_monitor_index(self) -> int:
@@ -388,6 +422,55 @@ class MainWindow(QMainWindow):
         self.btn_unload_artifact_model.setEnabled(False)
         self.statusBar().showMessage("Модель артефактов выгружена")
 
+    def _on_enemies_toggled(self, checked: bool) -> None:
+        self._config.detection.enemies_enabled = checked
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.update_settings(enemies_enabled=checked)
+        if checked and not self._enemy_detector.is_ready:
+            self.statusBar().showMessage(
+                "Детектор противников включён, но модель .pt ещё не загружена"
+            )
+
+    def _on_choose_enemy_model(self) -> None:
+        models_dir = PROJECT_ROOT / "models"
+        models_dir.mkdir(parents=True, exist_ok=True)
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Выберите модель распознавания противников YOLO",
+            str(models_dir),
+            "Модели YOLO (*.pt *.onnx *.engine);;Все файлы (*.*)",
+        )
+        if not file_path:
+            return
+        self._load_enemy_model_from_path(file_path, silent=False)
+
+    def _load_enemy_model_from_path(self, file_path: str, silent: bool) -> None:
+        try:
+            classes = self._enemy_detector.load_model(file_path)
+        except Exception as exc:  # noqa: BLE001
+            self.lbl_enemy_model.setText("Ошибка загрузки модели")
+            if not silent:
+                QMessageBox.critical(self, "Ошибка загрузки модели", str(exc))
+            return
+
+        path = Path(file_path)
+        self._config.detection.enemy_model_path = str(path)
+        self.lbl_enemy_model.setText(
+            f"Загружена: {path.name} ({len(classes)} кл.)"
+        )
+        self.btn_unload_enemy_model.setEnabled(True)
+        self.chk_enemies.setChecked(True)
+        self.statusBar().showMessage(
+            f"Модель противников загружена: {path.name} ({self._enemy_detector.engine.device_label})"
+        )
+
+    def _on_unload_enemy_model(self) -> None:
+        self._enemy_detector.unload_model()
+        self._config.detection.enemy_model_path = ""
+        self.lbl_enemy_model.setText("Модель не загружена (выберите .pt)")
+        self.btn_unload_enemy_model.setEnabled(False)
+        self.statusBar().showMessage("Модель противников выгружена")
+
     def _on_open_catalog(self) -> None:
         dialog = ArtifactCatalogDialog(self._catalog, parent=self)
         dialog.exec()
@@ -423,6 +506,8 @@ class MainWindow(QMainWindow):
             iou_threshold=self._config.detection.iou_threshold,
             artifacts_enabled=self.chk_artifacts.isChecked(),
             artifact_detector=self._artifact_detector,
+            enemies_enabled=self.chk_enemies.isChecked(),
+            enemy_detector=self._enemy_detector,
             show_fps=self.chk_show_fps.isChecked(),
             show_resolution=self.chk_show_fps.isChecked(),
             parent=self,
